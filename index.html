@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gestionnaire de TP — BAC STI2D (SIN)</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --panel:#f6f8fc;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#5b677a;
+      --border:#e2e8f0;
+
+      --primary:#2563eb;
+      --primary-soft:#e7efff;
+
+      --success:#16a34a;
+      --warn:#f59e0b;
+
+      --shadow:0 10px 30px rgba(2,6,23,.08);
+      --radius:16px;
+
+      /* Hover/zoom */
+      --hover-scale: 1.02;
+      --hover-shadow: 0 14px 34px rgba(2,6,23,.14);
+      --hover-border: rgba(37,99,235,.35);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial;
+      background:var(--bg);
+      color:var(--text);
+      font-size: 18px; /* Taille de base augmentée */
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+    }
+
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:14px 18px;
+    }
+
+    /* Credit line */
+    .credit{
+      font-size:14px; /* augmenté */
+      font-weight:800;
+      letter-spacing:.2px;
+      text-align:right;
+      margin:0 0 8px 0;
+      user-select:none;
+    }
+    .credit span{
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:260px;
+    }
+
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background:linear-gradient(135deg, #2563eb, #60a5fa);
+      box-shadow:var(--shadow);
+    }
+
+    h1{margin:0;font-size:20px;line-height:1.15;color:var(--text)} /* augmenté */
+    .subtitle{margin-top:3px;font-size:14px;color:var(--muted)} /* augmenté */
+
+    .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+    .search{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:999px;border:1px solid var(--border);
+      background:#fff;min-width:300px;box-shadow:0 6px 18px rgba(2,6,23,.06);
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .search:hover{
+      transform: scale(var(--hover-scale));
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+    .search input{width:100%;border:0;outline:0;background:transparent;font-size:16px;color:var(--text)} /* augmenté */
+
+    .pill{
+      padding:10px 12px;border-radius:999px;border:1px solid var(--border);
+      background:#fff;color:var(--text);font-size:16px;outline:0; /* augmenté */
+      box-shadow:0 6px 18px rgba(2,6,23,.06);
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .pill:hover{
+      transform: scale(var(--hover-scale));
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+
+    .btn{
+      border:1px solid var(--border);
+      background:var(--primary);
+      color:#fff;
+      padding:10px 12px;border-radius:999px;cursor:pointer;
+      font-weight:700;font-size:16px; /* augmenté */
+      box-shadow:0 10px 24px rgba(37,99,235,.18);
+      transition:transform .12s ease, filter .15s ease, box-shadow .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{
+      filter:brightness(.98);
+      transform: scale(var(--hover-scale));
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{
+      background:#fff;color:var(--text);
+      box-shadow:0 6px 18px rgba(2,6,23,.06);
+    }
+
+    main .grid{
+      max-width:1180px;margin:0 auto;padding:18px;
+      display:grid;grid-template-columns: 360px 1fr;gap:16px;
+    }
+    @media (max-width: 980px){
+      main .grid{grid-template-columns:1fr}
+      .search{min-width:220px}
+      .credit{text-align:left}
+    }
+
+    .panel{
+      border:1px solid var(--border);
+      background:var(--panel);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .panel:hover{
+      transform: scale(1.006);
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+
+    .panel h2{
+      margin:0;padding:14px 14px 10px;font-size:15px;color:var(--muted); /* augmenté */
+      border-bottom:1px solid var(--border);background:#fff;
+    }
+
+    .list{
+      padding:10px;display:flex;flex-direction:column;gap:10px;
+      max-height: calc(100vh - 240px); overflow:auto;
+    }
+
+    .item{
+      border:1px solid var(--border);
+      background:var(--card);
+      border-radius:14px;
+      padding:12px;cursor:pointer;
+      transition:transform .14s ease, box-shadow .14s ease, border-color .14s ease, background .14s ease;
+      transform-origin:center;
+    }
+    .item:hover{
+      transform: scale(1.03);
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+    .item:active{transform:translateY(1px)}
+    .item.active{border-color:rgba(37,99,235,.65);background:var(--primary-soft)}
+
+    .codeRow{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      font-weight:950;letter-spacing:.4px;color:var(--text);
+    }
+
+    .tag{
+      font-size:13px;padding:4px 8px;border-radius:999px; /* augmenté */
+      border:1px solid var(--border);color:var(--muted);background:#fff;white-space:nowrap;
+    }
+
+    .tiny{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.35} /* augmenté */
+
+    .status{
+      margin-top:10px;display:flex;align-items:center;gap:8px;
+      font-size:14px;color:var(--muted); /* augmenté */
+    }
+
+    .dot{width:10px;height:10px;border-radius:50%;background:#cbd5e1}
+    .dot.saved{background:var(--success)}
+    .dot.dirty{background:var(--warn)}
+
+    .editor{padding:14px;display:flex;flex-direction:column;gap:12px}
+
+    .editorHeader{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border);
+    }
+
+    .titleBlock .tpCode{margin:0;font-size:24px;font-weight:950;letter-spacing:.6px} /* augmenté */
+    .titleBlock .tpTitle{margin-top:4px;color:var(--muted);font-size:15px;line-height:1.35} /* augmenté */
+
+    .badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .badge{
+      font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--border); /* augmenté */
+      background:#fff;color:var(--text);
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .badge:hover{
+      transform: scale(1.04);
+      box-shadow: 0 10px 26px rgba(2,6,23,.10);
+      border-color: var(--hover-border);
+    }
+    .badge.accent{
+      border-color:rgba(37,99,235,.35);
+      background:var(--primary-soft);
+      color:var(--primary);
+      font-weight:900;
+    }
+
+    .rowBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width: 980px){ .cols{grid-template-columns:1fr} }
+
+    .field{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow:0 6px 18px rgba(2,6,23,.05);
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+      transform-origin:center;
+    }
+    .field:hover{
+      transform: scale(1.01);
+      box-shadow: var(--hover-shadow);
+      border-color: var(--hover-border);
+    }
+
+    .field label{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 12px;border-bottom:1px solid var(--border);
+      color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.8px; /* augmenté */
+      background:#fff;
+    }
+
+    textarea{
+      width:100%;min-height:160px;resize:vertical;border:0;outline:0;background:#fff;
+      color:var(--text);padding:12px;font-size:16px;line-height:1.5; /* augmenté */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      transition: box-shadow .14s ease, transform .14s ease;
+    }
+    textarea:hover{transform: scale(1.005)}
+    textarea:focus{box-shadow: inset 0 0 0 2px rgba(37,99,235,.25)}
+
+    .help{
+      color:var(--muted);font-size:14px;line-height:1.45;background:#fff; /* augmenté */
+      border:1px dashed var(--border);border-radius:14px;padding:10px 12px;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .help:hover{
+      transform: scale(1.01);
+      box-shadow: 0 12px 28px rgba(2,6,23,.10);
+      border-color: var(--hover-border);
+    }
+
+    footer{max-width:1180px;margin:0 auto;padding:0 18px 24px;color:var(--muted);font-size:14px} /* augmenté */
+
+    /* =========================
+       MODAL (Liste Matériel)
+    ========================= */
+    .modalOverlay{
+      position:fixed; inset:0;
+      background:rgba(15,23,42,.35);
+      display:none; align-items:center; justify-content:center;
+      padding:16px; z-index:50;
+    }
+    .modalOverlay.show{display:flex}
+
+    .modal{
+      width:min(880px, 100%);
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:0 18px 50px rgba(2,6,23,.18);
+      overflow:hidden;
+      transition: transform .16s ease;
+    }
+    .modal:hover{transform: scale(1.005)}
+
+    .modalHeader{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      background:var(--primary-soft);
+    }
+
+    .modalTitle{margin:0;font-size:18px;font-weight:950;color:var(--text)} /* augmenté */
+    .modalSub{margin-top:4px;font-size:14px;color:var(--muted)} /* augmenté */
+
+    .modalBody{padding:14px}
+
+    .matList{
+      margin:0;
+      padding-left:22px; /* numbered */
+      line-height:1.65;
+      color:var(--text);
+      font-size:16px; /* augmenté */
+    }
+    .matList li{
+      margin:6px 0;
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .matList li:hover{
+      transform: scale(1.02);
+      box-shadow: 0 14px 34px rgba(2,6,23,.10);
+      border-color: var(--hover-border);
+    }
+
+    .emptyHint{
+      color:var(--muted);
+      font-size:15px; /* augmenté */
+      border:1px dashed var(--border);
+      padding:10px 12px;
+      border-radius:12px;
+      background:#fff;
+    }
+
+    .modalFooter{
+      display:flex; gap:10px; justify-content:flex-end;
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      background:#fff;
+    }
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none !important; animation:none !important;}
+    }
+
+    /* Print (modal only) */
+    @media print{
+      header, main, footer {display:none !important;}
+      .modalOverlay{display:block !important; position:static; background:#fff; padding:0;}
+      .modal{box-shadow:none;border:0;border-radius:0;width:100%;}
+      .modalFooter{display:none !important;}
+      .matList li{border:1px solid #ddd; box-shadow:none !important; transform:none !important;}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="credit"><span>Interface préparée par Dr. A. BLORFAN — 2026</span></div>
+
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Gestionnaire de TP — BAC STI2D (Spécialité SIN)</h1>
+          <div class="subtitle">Objectif • Matériel • Programme Arduino/ESP32 • Export • Impression • Sauvegarde</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" title="Rechercher un TP (code, titre, mots-clés)">
+          🔎 <input id="search" type="text" placeholder="Rechercher : barrière, tracker, clavier, bras, chat..." />
+        </div>
+
+        <select id="board" class="pill" title="Carte cible (affiche template adapté)">
+          <option value="arduino">Carte : Arduino (UNO/Nano/Mega)</option>
+          <option value="esp32">Carte : ESP32</option>
+        </select>
+
+        <button class="btn secondary" id="resetAll" title="Réinitialiser les données (efface la sauvegarde locale)">Réinitialiser</button>
+        <button class="btn" id="exportJson" title="Exporter tous les TP au format JSON">Exporter JSON</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- LEFT -->
+    <section class="panel left" aria-label="Liste des TP">
+      <h2>TP disponibles</h2>
+      <div class="list" id="tpList"></div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="panel" aria-label="Éditeur de TP">
+      <div class="editor" id="editor">
+        <div class="editorHeader">
+          <div class="titleBlock">
+            <p class="tpCode" id="tpCode">—</p>
+            <div class="tpTitle" id="tpTitle">Sélectionne un TP dans la liste.</div>
+          </div>
+
+          <div class="badges">
+            <span class="badge accent" id="badgeBoard">Arduino</span>
+            <span class="badge" id="badgeSaved">Non sauvegardé</span>
+          </div>
+
+          <div class="rowBtns">
+            <button class="btn secondary" id="showMateriel" title="Afficher la liste numérotée du matériel du TP sélectionné">Liste du matériel</button>
+            <button class="btn secondary" id="copyTemplate" title="Ajoute un squelette de code Arduino/ESP32 dans 'Programme'">Template Arduino/ESP32</button>
+            <button class="btn secondary" id="printOne" title="Imprimer la fiche du TP sélectionné">Imprimer ce TP</button>
+            <button class="btn" id="saveOne" title="Sauvegarder ce TP dans ce PC (localStorage)">Sauvegarder</button>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="field">
+            <label>Objectif <span class="status"><span class="dot" id="dotObj"></span>édition</span></label>
+            <textarea id="objectif" placeholder="Objectif du TP..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Matériel <span class="status"><span class="dot" id="dotMat"></span>édition</span></label>
+            <textarea id="materiel" placeholder="Liste du matériel (capteurs, actionneurs, carte, alim, câbles)..."></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Programme à faire (Arduino / ESP32) <span class="status"><span class="dot" id="dotProg"></span>édition</span></label>
+          <textarea id="programme" placeholder="Décris le programme demandé, les E/S, la logique, les tests, etc."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Notes / Évaluation <span class="status"><span class="dot" id="dotNotes"></span>édition</span></label>
+          <textarea id="notes" placeholder="Barème, critères de réussite, remarques, etc."></textarea>
+        </div>
+
+        <div class="help">
+          Astuce : tes modifications sont sauvegardées sur ce PC (localStorage). Tu peux exporter un JSON pour archiver ou partager.
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" style="padding:0;">
+    Version fond blanc — visibilité améliorée (hover/zoom) + fenêtre “Liste du matériel” imprimable.
+  </div>
+</footer>
+
+<!-- =========================
+     MODAL: LISTE MATERIEL
+========================= -->
+<div class="modalOverlay" id="matModal" role="dialog" aria-modal="true" aria-label="Liste du matériel">
+  <div class="modal">
+    <div class="modalHeader">
+      <div>
+        <p class="modalTitle" id="matTitle">Liste du matériel — TP</p>
+        <div class="modalSub" id="matSub">TP sélectionné</div>
+      </div>
+      <button class="btn secondary" id="closeMat" title="Fermer">Fermer ✕</button>
+    </div>
+
+    <div class="modalBody">
+      <div id="matContent"></div>
+    </div>
+
+    <div class="modalFooter">
+      <button class="btn secondary" id="printMat" title="Imprimer la liste du matériel">Imprimer la liste</button>
+      <button class="btn" id="closeMat2" title="Fermer">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   1) Données (préremplies)
+   ========================= */
+const DEFAULT_TPS = [
+  {
+    id: "SIN02",
+    titre: "Barrière automatique",
+    motscles: ["barrière","caméra","capteur","F5-250","ouverture","fermeture","diagramme d'états","algorigramme"],
+    objectif:
+`Maquetter une solution de gestion de l’ouverture et de la fermeture d’une barrière automatique.
+Étudier le comportement (diagramme d’états), choisir/intégrer des capteurs, câbler et compléter un code source pour valider les exigences.`,
+    materiel:
+`- Carte microcontrôleur : Arduino Uno / ESP32
+- Capteurs de détection : barrière IR (émetteur + récepteur) x2 (zone de détection)
+- Commutateur simulant la caméra (validation plaque : 1 / 0)
+- Actionneur barrière (servo / relais / moteur selon maquette) + alimentation adaptée
+- Breadboard/platine, fils, résistances si besoin, LED(s) de statut (option)
+- PC + Arduino IDE`,
+    programme:
+`À réaliser :
+1) Définir les broches (capteur1, capteur2, caméra, actionneur, LED/buzzer).
+2) Programmer la logique suivant le diagramme d’états :
+   - Conditions d’ouverture (ex : véhicule détecté + caméra valide).
+   - Refus d’ouverture (accès refusé).
+   - Conditions de fermeture (plus de véhicule, temporisation, sécurité).
+3) Compléter setup() et loop() (digitalRead/digitalWrite).
+4) Tester : ouverture OK, refus, fermeture.`,
+    notes: ""
+  },
+  {
+    id: "SIN05",
+    titre: "Traqueur solaire (améliorer production)",
+    motscles: ["tracker","traqueur","panneau","lux","capteurs","analogique","servo","jour","nuit"],
+    objectif:
+`Modifier un panneau solaire afin d’augmenter sa production d’énergie, en ajoutant un suivi automatique du soleil (est→ouest) et un retour en position EST la nuit.`,
+    materiel:
+`- Carte microcontrôleur : Arduino ou ESP32
+- 2 capteurs de luminosité (sortie analogique linéaire, 0–1000 lux, alim 5V ou 3,3V selon carte)
+- 1 servomoteur (axe vertical / azimut)
+- Potentiomètres (simulation capteurs) si besoin
+- Alimentation stable + câbles + breadboard`,
+    programme:
+`À réaliser :
+1) Lire les 2 capteurs analogiques et comparer les niveaux.
+2) Mode automatique :
+   - Si gauche > droite : tourner vers la gauche (petit pas).
+   - Si droite > gauche : tourner vers la droite (petit pas).
+   - Zone neutre (bande morte) possible.
+3) Mode jour/nuit :
+   - Détecter nuit (luminosité faible) → ramener la position à EST.
+4) Validation : faire varier la lumière, observer la consigne servo.`,
+    notes: ""
+  },
+  {
+    id: "SIN20",
+    titre: "Parking intelligent (clavier matricé)",
+    motscles: ["parking","clavier","matricé","pull-up","code","réservation","barrière"],
+    objectif:
+`Ajouter la possibilité pour un utilisateur de saisir un code de réservation sur un clavier matricé,
+puis valider ce code pour autoriser l’ouverture de la barrière.`,
+    materiel:
+`- Carte microcontrôleur : Arduino ou ESP32
+- Clavier matricé 12 touches (3 colonnes x 4 lignes)
+- Résistances pull-up (ou pull-up internes)
+- Actionneur barrière (LED/servo/relais selon maquette)
+- Breadboard, fils, alimentation`,
+    programme:
+`À réaliser :
+1) Détection d’une touche (balayage lignes/colonnes).
+2) Détection des 12 touches (table de correspondance).
+3) Saisie d’un code à 4 chiffres, comparaison avec codes de test.
+4) Si code OK : ouvrir barrière + afficher/retourner la place ; sinon refus.`,
+    notes: ""
+  },
+  {
+    id: "SIN22",
+    titre: "Bras robotisé (tri de colis)",
+    motscles: ["bras","robotisé","colis","capteur","distance","servo","PWM","rapport cyclique"],
+    objectif:
+`Réaliser le tri de colis avec un bras robotisé : valider la chaîne d’acquisition (capteur de distance)
+et concevoir un sous-programme permettant de ranger un colis dans un bac donné.`,
+    materiel:
+`- Carte microcontrôleur : Arduino ou ESP32
+- Capteur de distance (analogique ou numérique selon maquette)
+- Servomoteurs du bras (plusieurs axes)
+- Alimentation servos + câblage
+- (Option) Tableur pour compléter mesures`,
+    programme:
+`À réaliser :
+1) Lire la tension/valeur distance et estimer des distances (mini/maxi).
+2) Vérifier la précision demandée (±10% par ex).
+3) Implémenter angle_to_rcy(angle) (conversion angle → PWM/rapport cyclique).
+4) Commander les servos (positions prédéfinies) pour déposer dans le bac.
+5) Tester et ajuster.`,
+    notes: ""
+  },
+  {
+    id: "SIN24",
+    titre: "Tracker solaire (LDR + pont diviseur)",
+    motscles: ["tracker","LDR","pont diviseur","lux","azimut","servo","lampe"],
+    objectif:
+`Piloter un tracker solaire : caractériser une LDR, l’intégrer à une chaîne d’acquisition (pont diviseur)
+et modifier le programme pour un suivi réel (Est/Ouest).`,
+    materiel:
+`- Carte : Arduino ou ESP32
+- LDR + résistance fixe (pont diviseur) + breadboard/fils
+- Servomoteur (azimut)
+- Lampe/torche pour tests
+- Multimètre (mesure RLDR)`,
+    programme:
+`À réaliser :
+1) Mesurer RLDR pour plusieurs niveaux (0–1000 lux), caractéristique.
+2) Réaliser pont diviseur : obtenir U qui varie avec luminosité.
+3) Choisir montage où U augmente quand la lumière augmente.
+4) Lire capteur(s), calculer écart, ajuster servo vers la lumière.
+5) Valider au réel avec lampe.`,
+    notes: ""
+  },
+  {
+    id: "SIN25",
+    titre: "Tracker solaire (bande morte, économie d’énergie)",
+    motscles: ["tracker","bande morte","erreur","capteur","azimut","simulation","économie"],
+    objectif:
+`Étudier un tracker solaire et compléter le programme de suivi en économisant l’énergie.
+Valider la bande morte (ex ±5°) et vérifier la qualité du capteur (erreur de suivi).`,
+    materiel:
+`- Carte : Arduino ou ESP32
+- Capteurs luminosité (maquette)
+- Servomoteur(s) d’orientation
+- Logiciel de simulation (si utilisé en TP)
+- Tableur de mesures (si fourni)`,
+    programme:
+`À réaliser :
+1) Implémenter la décision d’orientation vers la source la plus forte.
+2) Bande morte : ne pas bouger si delta capteurs dans une zone neutre.
+3) Tester en simulation puis au réel : conformité bande morte + erreur de suivi.`,
+    notes: ""
+  },
+  {
+    id: "SIN43",
+    titre: "Distributeur de nourriture (fin de course par courant)",
+    motscles: ["chat","moteur","courant","shunt","pont en H","fin de course","ADC","RFID"],
+    objectif:
+`Fiabiliser la détection de fin de course de la trappe en remplaçant des interrupteurs mécaniques
+par une mesure de courant moteur (shunt + ADC).`,
+    materiel:
+`- Carte : Arduino (A0) ou ESP32 (ADC)
+- Moteur + pont en H / driver (IN1, IN2, ENA/PWM)
+- Résistance shunt + câblage mesure vers entrée analogique
+- Alimentation moteur (ex 6V DC) + masse commune
+- Interrupteur simulant RFID + LED de visualisation
+- PC + IDE Arduino`,
+    programme:
+`À réaliser :
+1) Commander le pont en H (sens ouverture/fermeture + PWM).
+2) Mesurer U_shunt en fonctionnement normal et au blocage fin de course.
+3) Définir un seuil ADC correspondant au blocage (courant élevé).
+4) Logique :
+   - RFID actif → ouvrir jusqu’au seuil.
+   - RFID inactif → fermer jusqu’au seuil.
+5) Validation : simuler le blocage (fin de course) et vérifier l’arrêt.`,
+    notes: ""
+  }
+];
+
+/* =========================
+   2) Stockage & helpers
+   ========================= */
+const STORAGE_KEY = "TP_SIN_MANAGER_FINAL_V1";
+const deepClone = (o)=> JSON.parse(JSON.stringify(o));
+const nowISO = ()=> new Date().toISOString();
+
+function loadAll(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      return deepClone(DEFAULT_TPS).map(tp=> ({...tp, _meta:{updatedAt: nowISO(), saved:true}}));
+    }
+    return JSON.parse(raw);
+  }catch(e){
+    console.warn("Erreur lecture storage, retour défaut:", e);
+    return deepClone(DEFAULT_TPS).map(tp=> ({...tp, _meta:{updatedAt: nowISO(), saved:true}}));
+  }
+}
+
+function saveAll(tps){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tps, null, 2));
+}
+
+/* =========================
+   3) UI state
+   ========================= */
+let TPS = loadAll();
+let activeId = TPS[0]?.id ?? null;
+
+/* =========================
+   4) DOM refs
+   ========================= */
+const tpList = document.getElementById("tpList");
+const search = document.getElementById("search");
+const board = document.getElementById("board");
+
+const tpCode = document.getElementById("tpCode");
+const tpTitle = document.getElementById("tpTitle");
+const badgeBoard = document.getElementById("badgeBoard");
+const badgeSaved = document.getElementById("badgeSaved");
+
+const objectif = document.getElementById("objectif");
+const materiel = document.getElementById("materiel");
+const programme = document.getElementById("programme");
+const notes = document.getElementById("notes");
+
+const saveOneBtn = document.getElementById("saveOne");
+const printOneBtn = document.getElementById("printOne");
+const exportBtn = document.getElementById("exportJson");
+const resetAllBtn = document.getElementById("resetAll");
+const copyTemplateBtn = document.getElementById("copyTemplate");
+const showMaterielBtn = document.getElementById("showMateriel");
+
+const dotObj = document.getElementById("dotObj");
+const dotMat = document.getElementById("dotMat");
+const dotProg = document.getElementById("dotProg");
+const dotNotes = document.getElementById("dotNotes");
+
+/* Modal refs */
+const matModal = document.getElementById("matModal");
+const matTitle = document.getElementById("matTitle");
+const matSub = document.getElementById("matSub");
+const matContent = document.getElementById("matContent");
+const closeMat = document.getElementById("closeMat");
+const closeMat2 = document.getElementById("closeMat2");
+const printMat = document.getElementById("printMat");
+
+/* =========================
+   5) Helpers
+   ========================= */
+function escapeHtml(s){
+  return (s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function matches(tp, q){
+  if(!q) return true;
+  q = q.toLowerCase();
+  return (
+    tp.id.toLowerCase().includes(q) ||
+    tp.titre.toLowerCase().includes(q) ||
+    (tp.motscles || []).some(m=> (m+"").toLowerCase().includes(q)) ||
+    (tp.objectif || "").toLowerCase().includes(q) ||
+    (tp.materiel || "").toLowerCase().includes(q) ||
+    (tp.programme || "").toLowerCase().includes(q) ||
+    (tp.notes || "").toLowerCase().includes(q)
+  );
+}
+
+function getActive(){
+  return TPS.find(tp => tp.id === activeId) || null;
+}
+
+/* =========================
+   6) Render list + editor
+   ========================= */
+function renderList(){
+  const q = search.value.trim();
+  tpList.innerHTML = "";
+
+  TPS.filter(tp => matches(tp, q)).forEach(tp=>{
+    const el = document.createElement("div");
+    el.className = "item" + (tp.id === activeId ? " active" : "");
+
+    const saved = tp._meta?.saved !== false;
+    el.innerHTML = `
+      <div class="codeRow">
+        <div>${tp.id}</div>
+        <div class="tag">${escapeHtml(tp.titre)}</div>
+      </div>
+      <div class="tiny">${escapeHtml((tp.motscles||[]).slice(0,4).join(" • "))}</div>
+      <div class="status">
+        <span class="dot ${saved ? "saved" : "dirty"}"></span>
+        <span>${saved ? "Sauvegardé" : "Modifs non sauvegardées"}</span>
+      </div>
+    `;
+
+    el.addEventListener("click", ()=>{
+      if(activeId !== tp.id){
+        activeId = tp.id;
+        renderAll();
+      }
+    });
+
+    tpList.appendChild(el);
+  });
+}
+
+function markDots(isDirty){
+  const cls = isDirty ? "dot dirty" : "dot saved";
+  dotObj.className = cls;
+  dotMat.className = cls;
+  dotProg.className = cls;
+  dotNotes.className = cls;
+}
+
+function renderEditor(){
+  const tp = getActive();
+  if(!tp){
+    tpCode.textContent = "—";
+    tpTitle.textContent = "Aucun TP sélectionné.";
+    objectif.value = "";
+    materiel.value = "";
+    programme.value = "";
+    notes.value = "";
+    return;
+  }
+
+  tpCode.textContent = tp.id;
+  tpTitle.textContent = tp.titre;
+
+  objectif.value = tp.objectif || "";
+  materiel.value = tp.materiel || "";
+  programme.value = tp.programme || "";
+  notes.value = tp.notes || "";
+
+  badgeBoard.textContent = (board.value === "esp32") ? "ESP32" : "Arduino";
+
+  const saved = tp._meta?.saved !== false;
+  badgeSaved.textContent = saved ? "Sauvegardé" : "Non sauvegardé";
+  badgeSaved.style.borderColor = saved ? "rgba(22,163,74,.35)" : "rgba(245,158,11,.35)";
+  badgeSaved.style.background   = saved ? "rgba(22,163,74,.10)" : "rgba(245,158,11,.10)";
+
+  markDots(!saved);
+}
+
+function renderAll(){
+  renderList();
+  renderEditor();
+}
+
+/* =========================
+   7) Edition & sauvegarde
+   ========================= */
+function applyFieldsToActive(){
+  const tp = getActive();
+  if(!tp) return;
+  tp.objectif = objectif.value;
+  tp.materiel = materiel.value;
+  tp.programme = programme.value;
+  tp.notes = notes.value;
+}
+
+function markDirty(){
+  const tp = getActive();
+  if(!tp) return;
+  tp._meta = tp._meta || {};
+  tp._meta.saved = false;
+  tp._meta.updatedAt = nowISO();
+  renderList();
+  renderEditor();
+}
+
+[objectif, materiel, programme, notes].forEach(el=>{
+  el.addEventListener("input", ()=>{
+    applyFieldsToActive();
+    markDirty();
+  });
+});
+
+saveOneBtn.addEventListener("click", ()=>{
+  const tp = getActive();
+  if(!tp) return;
+  applyFieldsToActive();
+  tp._meta = tp._meta || {};
+  tp._meta.saved = true;
+  tp._meta.updatedAt = nowISO();
+  saveAll(TPS);
+  renderAll();
+});
+
+printOneBtn.addEventListener("click", ()=>{
+  window.print();
+});
+
+exportBtn.addEventListener("click", ()=>{
+  const data = deepClone(TPS);
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "TP_SIN_export.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 1200);
+});
+
+resetAllBtn.addEventListener("click", ()=>{
+  localStorage.removeItem(STORAGE_KEY);
+  TPS = deepClone(DEFAULT_TPS).map(tp=> ({...tp, _meta:{updatedAt: nowISO(), saved:true}}));
+  activeId = TPS[0]?.id ?? null;
+  renderAll();
+});
+
+search.addEventListener("input", renderList);
+board.addEventListener("change", renderEditor);
+
+copyTemplateBtn.addEventListener("click", ()=>{
+  const tp = getActive();
+  if(!tp) return;
+
+  const isESP32 = board.value === "esp32";
+  const tpl = isESP32
+? `// ===== Template ESP32 (à adapter au TP ${tp.id}) =====
+#include <Arduino.h>
+
+// GPIO (à adapter)
+#define PIN_IN1  25
+#define PIN_IN2  26
+#define PIN_PWM  27
+#define PIN_ADC  34
+#define PIN_LED  2
+
+// PWM ESP32 (LEDC)
+const int PWM_CH  = 0;
+const int PWM_FREQ= 5000;
+const int PWM_RES = 8; // 0..255
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_LED, OUTPUT);
+  pinMode(PIN_IN1, OUTPUT);
+  pinMode(PIN_IN2, OUTPUT);
+
+  ledcSetup(PWM_CH, PWM_FREQ, PWM_RES);
+  ledcAttachPin(PIN_PWM, PWM_CH);
+}
+
+void loop() {
+  int adc = analogRead(PIN_ADC);
+  // TODO: logique TP (seuils, états, bande morte, code clavier, etc.)
+
+  digitalWrite(PIN_LED, (millis()/500)%2);
+  ledcWrite(PWM_CH, 128);
+  delay(10);
+}`
+: `// ===== Template Arduino (à adapter au TP ${tp.id}) =====
+#include <Arduino.h>
+
+const int PIN_A   = 2;    // entrée digitale (capteur/bouton)
+const int PIN_B   = 3;    // entrée digitale (capteur)
+const int PIN_PWM = 9;    // sortie PWM (commande actionneur)
+const int PIN_ADC = A0;   // entrée analogique
+const int PIN_LED = 13;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PIN_A, INPUT_PULLUP);
+  pinMode(PIN_B, INPUT_PULLUP);
+  pinMode(PIN_PWM, OUTPUT);
+  pinMode(PIN_LED, OUTPUT);
+}
+
+void loop() {
+  int a = digitalRead(PIN_A);
+  int b = digitalRead(PIN_B);
+  int adc = analogRead(PIN_ADC);
+
+  // TODO: logique TP (diagramme d'états / seuils / bande morte / clavier / etc.)
+  digitalWrite(PIN_LED, (millis()/500)%2);
+  analogWrite(PIN_PWM, 128);
+  delay(10);
+}`;
+
+  programme.value = (programme.value.trim() ? programme.value.trim() + "\n\n" : "") + tpl;
+  applyFieldsToActive();
+  markDirty();
+});
+
+/* =========================
+   8) Modal: Liste Matériel
+   ========================= */
+function splitMaterielToItems(text){
+  const lines = (text || "")
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l.length);
+
+  // remove bullet markers "- " or "•"
+  return lines.map(l => l.replace(/^[-•]\s*/,''));
+}
+
+function openMaterielModal(){
+  const tp = getActive();
+  if(!tp) return;
+
+  matTitle.textContent = `Liste du matériel — ${tp.id}`;
+  matSub.textContent = tp.titre;
+
+  const items = splitMaterielToItems(tp.materiel);
+
+  if(items.length === 0){
+    matContent.innerHTML = `<div class="emptyHint">Aucun matériel renseigné pour ce TP. Complète le champ <b>Matériel</b> puis réessaye.</div>`;
+  }else{
+    const ol = document.createElement("ol");
+    ol.className = "matList";
+    items.forEach(it=>{
+      const li = document.createElement("li");
+      li.textContent = it;
+      ol.appendChild(li);
+    });
+    matContent.innerHTML = "";
+    matContent.appendChild(ol);
+  }
+
+  matModal.classList.add("show");
+}
+
+function closeMaterielModal(){
+  matModal.classList.remove("show");
+}
+
+showMaterielBtn.addEventListener("click", openMaterielModal);
+closeMat.addEventListener("click", closeMaterielModal);
+closeMat2.addEventListener("click", closeMaterielModal);
+matModal.addEventListener("click", (e)=>{
+  if(e.target === matModal) closeMaterielModal();
+});
+printMat.addEventListener("click", ()=> window.print());
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && matModal.classList.contains("show")){
+    closeMaterielModal();
+  }
+});
+
+/* init */
+renderAll();
+</script>
+
+</body>
+</html>
